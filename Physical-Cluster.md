@@ -1,163 +1,189 @@
 ![Biforce Brand](https://github.com/revaturelabs/biforce/blob/dev/images/biforce-brand.png)
 
-## ETL Team
+# Purpose  
+The purpose of setting up a physical cluster is to use Hadoop's services to answer the question at hand.  While cloud computing is an option, some of Revature's clients may have their own physical cluster and as responsible contractors we need to be ready to set up, maintain, and execute jobs on these physical clusters.
+# Goals
+Our goal is to process the data on the physical cluster and obtain an answer.
+# Difficulties
+The only difficulty we experienced was time constraints.  We have access to many resources which guided our installation smoothly.  We only came across a few small errors, which we documented at the bottom of this guide.
 
-## Responsibilities
-
-The ETL is tasked with initial cleansing of the data files obtained from Caliber and creation of a final table containing relevant columns for processing. The process is as follows:
-
-1. Import raw data from Caliber to HDFS
-2. Create tables in MySQL to hold the given data
-3. Create table to hold data for the final table
-4. Extract relevant columns for processing and insert relevant data into final table
-5. Export final table to HDFS
-
-Lastly, the process needs to be automated via an Oozie workflow. 
-
-## Goals
-
-1. Obtain data stored in Caliber 
-
-2. Create tables in MySQL with a workable schema to properly store the data
-
-3. Create Sqoop commands for all export and import commands.
-
-4. Create MySQL query to join all tables into one workable table.
-
-5. Test all Sqoop commands on local machine.
-
-6. Coordinate with Oozie team to convert Sqoop jobs into Oozie actions.
-
-7. Encrypt passwords to implement Sqoop commands to import from Caliber.
-
-8. Add Caliber Sqoop imports into Oozie.
-
-## Procedures
-
-1. Create database and tables in MySQL database using below commands: 
-
-	```SQL
-	CREATE DATABASE BATTERY_STAGING;
-
-	use BATTERY_STAGING;
-
-	CREATE TABLE BATTERY_TEST (SURROGATE_KEY INT NOT NULL AUTO_INCREMENT, TEST_TYPE INT, RAW_SCORE DECIMAL(3, 0), SCORE DECIMAL(5, 2), TEST_PERIOD INT, TEST_CATEGORY INT, BUILDER_ID INT, GROUP_ID INT, GROUP_TYPE INT, BATTERY_ID INT, BATTERY_STATUS INT, PRIMARY KEY(SURROGATE_KEY));
-
-	CREATE TABLE BATTERY (TRAINEE_ID INT, TRAINING_STATUS VARCHAR(20), BATCH_ID INT, INDEX(TRAINEE_ID, BATCH_ID));
-
-	CREATE TABLE BATTERY_GROUP (BATCH_ID INT, SKILL_TYPE VARCHAR(20), TRAINER_ID INT, INDEX(BATCH_ID));
-
-	CREATE TABLE BATTERY_QUALITATIVE (NOTE_ID INT, QC_STATUS VARCHAR(20), NOTE_TYPE VARCHAR(20), WEEK_NUMBER INT, BATCH_ID INT, TRAINEE_ID INT, INDEX(QC_STATUS, TRAINEE_ID));
-
-	CREATE TABLE BATTERY_QUANTITATIVE (GRADE_ID INT, SCORE DECIMAL(5, 2), ASSESSMENT_ID INT, TRAINEE_ID INT, INDEX(ASSESSMENT_ID, TRAINEE_ID));
-
-	CREATE TABLE BATTERY_ASSESSMENT (ASSESSMENT_ID INT, RAW_SCORE INT, ASSESSMENT_TYPE VARCHAR(20), WEEK_NUMBER INT, BATCH_ID INT, ASSESSMENT_CATEGORY INT, INDEX(ASSESSMENT_ID, BATCH_ID));
-	```
-	
-2. Create Sqoop jobs that will be run in an Oozie workflow. Keep in mind that the connection address and login credentials will vary.
-	
-	```SQL
-	sqoop job \ 
-	--create battery_test_join \
-	-- eval \
-	--connect jdbc:mysql://sandbox-hdp.hortonworks.com/BATTERY_STAGING \
-	--username root \
-	--password ? \
-	-e "INSERT INTO BATTERY_TEST (TEST_TYPE, RAW_SCORE, SCORE, TEST_PERIOD, TEST_CATEGORY, BUILDER_ID, GROUP_ID, GROUP_TYPE, BATTERY_ID, BATTERY_STATUS)
-	SELECT
-		CASE 
-			WHEN UPPER(A.ASSESSMENT_TYPE) = 'VERBAL' THEN 1 
-			WHEN UPPER(A.ASSESSMENT_TYPE) = 'EXAM' THEN 2
-			WHEN UPPER(A.ASSESSMENT_TYPE) = 'PROJECT' THEN 3
-			WHEN UPPER(A.ASSESSMENT_TYPE) = 'OTHER' THEN 4
-			ELSE 0
-		END,
-		A.RAW_SCORE, 
-		Q.SCORE,
-		A.WEEK_NUMBER,
-		A.ASSESSMENT_CATEGORY,
-		G.TRAINER_ID,
-		G.BATCH_ID,
-		CASE 
-			WHEN UPPER(G.SKILL_TYPE) = 'SDET' THEN 1 
-			WHEN UPPER(G.SKILL_TYPE) = 'J2EE' THEN 2
-			WHEN UPPER(G.SKILL_TYPE) = 'OTHER' THEN 3
-			WHEN UPPER(G.SKILL_TYPE) = 'BPM' THEN 4
-			WHEN UPPER(G.SKILL_TYPE) = 'NET' THEN 5
-			WHEN UPPER(G.SKILL_TYPE) = 'BPM' THEN 6
-			WHEN UPPER(G.SKILL_TYPE) = 'MICROSERVICES' THEN 7
-			ELSE 0
-		END,
-		Q.TRAINEE_ID,
-		CASE
-			WHEN UPPER(B.TRAINING_STATUS) = 'DROPPED' THEN 0
-			WHEN UPPER(B.TRAINING_STATUS) = 'EMPLOYED' THEN 1
-			WHEN UPPER(B.TRAINING_STATUS) = 'TRAINING' THEN 2
-			WHEN UPPER(B.TRAINING_STATUS) = 'SIGNED' THEN 3
-			WHEN UPPER(B.TRAINING_STATUS) = 'CONFIRMED' THEN 4
-			WHEN UPPER(B.TRAINING_STATUS) = 'MARKETING' THEN 5
-			ELSE 6
-		END
-	FROM BATTERY_ASSESSMENT A, BATTERY_GROUP G, BATTERY_QUANTITATIVE Q, BATTERY B
-	WHERE A.ASSESSMENT_ID = Q.ASSESSMENT_ID
-	AND A.BATCH_ID = G.BATCH_ID
-	AND Q.TRAINEE_ID = B.TRAINEE_ID
-
-	UNION ALL
-
-	SELECT 
-		CASE 
-			WHEN UPPER(Q.NOTE_TYPE) = 'TRAINEE' THEN 5 
-			WHEN UPPER(Q.NOTE_TYPE) = 'QC_TRAINEE' THEN 6
-			WHEN UPPER(Q.NOTE_TYPE) = 'BATCH' THEN 7
-			WHEN UPPER(Q.NOTE_TYPE) = 'QC_BATCH' THEN 8
-			ELSE 0
-		END,
-		100, 
-		CASE 
-			WHEN UPPER(Q.QC_STATUS) = 'POOR' THEN 65 
-			WHEN UPPER(Q.QC_STATUS) = 'AVERAGE' THEN 75
-			WHEN UPPER(Q.QC_STATUS) = 'GOOD' THEN 85
-			WHEN UPPER(Q.QC_STATUS) = 'SUPERSTAR' THEN 95
-			ELSE 0
-		END,
-		Q.WEEK_NUMBER,
-		0,
-		G.TRAINER_ID,
-		G.BATCH_ID,
-		CASE 
-			WHEN UPPER(G.SKILL_TYPE) = 'SDET' THEN 1 
-			WHEN UPPER(G.SKILL_TYPE) = 'J2EE' THEN 2
-			WHEN UPPER(G.SKILL_TYPE) = 'OTHER' THEN 3
-			WHEN UPPER(G.SKILL_TYPE) = 'BPM' THEN 4
-			WHEN UPPER(G.SKILL_TYPE) = 'NET' THEN 5
-			WHEN UPPER(G.SKILL_TYPE) = 'BPM' THEN 6
-			WHEN UPPER(G.SKILL_TYPE) = 'MICROSERVICES' THEN 7
-			ELSE 0
-		END,
-		B.TRAINEE_ID,
-		CASE
-			WHEN UPPER(B.TRAINING_STATUS) = 'DROPPED' THEN 0
-			WHEN UPPER(B.TRAINING_STATUS) = 'EMPLOYED' THEN 1
-			WHEN UPPER(B.TRAINING_STATUS) = 'TRAINING' THEN 2
-			WHEN UPPER(B.TRAINING_STATUS) = 'SIGNED' THEN 3
-			WHEN UPPER(B.TRAINING_STATUS) = 'CONFIRMED' THEN 4
-			WHEN UPPER(B.TRAINING_STATUS) = 'MARKETING' THEN 5
-			ELSE 6
-		END
-	FROM BATTERY B, BATTERY_QUALITATIVE Q, BATTERY_GROUP G
-	WHERE Q.TRAINEE_ID = B.TRAINEE_ID
-	AND G.BATCH_ID = B.BATCH_ID
-	AND Q.QC_STATUS IS NOT NULL;"
-
-3. Create an encrypted password for connection to Caliber. You will be prompted to enter the password when you run the below command. Refer to link (https://www.ericlin.me/2015/06/securely-managing-passwords-in-sqoop/) for reference: 
-
-```
-hadoop credential create mydb.password.alias -provider jceks://hdfs/user/root/mysql.password.jceks
-```
-	
-4. Refer to Oozie workflow for automated Sqoop commands. Remember the above commands must be completed **before** the Oozie workflow will work!
-
-## Results
-
-We were able to successfully run all the Sqoop tasks through Oozie using Hortonworks. One of the major drawbacks was processing the initial complex query on MySQL but this issue was resolved by adding INDEXs on the columns that were used in the WHERE clause to speed up querying speed. 
+# Installing Hadoop on Xubuntu
+NOTES:  
+* _developer_ is the username of the host machine throughout these instructions.
+* Java is already installed on all machines.
+* The versions mentioned here were the most recent at that time.  Be sure to get the most recent versions.
+* Grayed out text represents commands in the CLI.
+* Bold text represents text in files. 
+1. Find IP address of machine  
+`ifconfig`
+2. Disable firewall restrictions  
+`sudo ufw disable`  
+Other helpful commands  
+`sudo ufw status`  
+`sudo ufw enable`  
+3. Add this IP address to hosts file  
+`sudo vim /etc/hosts`
+4. Restart SSH  
+`sudo service ssh restart`  
+Other helpful commands  
+`sudo service ssh status`
+5. Create SSH key  
+`ssh-keygen -t rsa -P “”`  
+Hit _Enter_ when asked "Enter file in which to save the key"  
+6. Copy SSH key to master node’s authorized keys  
+`cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys`
+7. Copy master node’s SSH key to slave’s authorized keys  
+`ssh-copy-id -i ~/.ssh/id_rsa.pub <username>@<slave node IP address>`  
+8. Download Hadoop  
+`wget https://archive.apache.org/dist/hadoop/core/hadoop-2.6.0/hadoop-2.6.0.tar.gz`
+9. Extract Hadoop tar file on all nodes  
+`tar -xf hadoop-2.6.0.tar.gz`
+10. Move extracted hadoop directory to user's home  
+`mv hadoop-2.6.0 ~/`
+11. Add Hadoop paths in the bash file (.bashrc) on all nodes.  
+`sudo vim ~/.bashrc`  
+Add the following paths in the .bashrc file  
+**export HADOOP_HOME=$HOME/hadoop-2.6.0**  
+**export HADOOP_CONF_DIR=$HOME/hadoop-2.6.0/etc/hadoop**  
+**export HADOOP_MAPRED_HOME=$HOME/hadoop-2.6.0**  
+**export HADOOP_COMMON_HOME=$HOME/hadoop-2.6.0**  
+**export HADOOP_HDFS_HOME=$HOME/hadoop-2.6.0**  
+**export YARN_HOME=$HOME/hadoop-2.6.0**  
+**export PATH=$PATH:$HOME/hadoop-2.6.0/bin**  
+Save and exit the .bashrc file.  
+12. Load these changes into your current shell  
+`source ~/.bashrc`
+13. Check for the Hadoop version to ensure Hadoop has been installed correctly.  
+`hadoop version`
+14. Edit the master file in the master node  
+`sudo vim ~/hadoop-2.6.0/etc/hadoop/master`  
+Add the following to the master file  
+**master**  
+Save and exit the master file.  
+15. Edit the slave file in the master node  
+`sudo vim ~/hadoop-2.6.0/etc/hadoop/slaves`  
+Add the following to the slave file  
+**master**  
+**slave**  
+Master must be on the first line and slave must be on the second.  
+Save and exit the slave file.  
+16. Edit slaves file on the slave nodes  
+`sudo vim ~/hadoop-2.6.0/etc/hadoop/slaves`  
+Add the following to the first line  
+**slave**  
+Save and exit the slave file.
+17. Edit core-site.xml file on both master and slave nodes  
+`sudo vim ~/hadoop-2.6.0/etc/hadoop/core-site.xml`  
+Add the following property between the configuration tags  
+**\<configuration\>  
+<property\>  
+<name\>fs.default.name\</name\>  
+<value\>hdfs://master:9000\</value\>  
+</property\>  
+</configuration\>**  
+Save and exit the core-site.xml file.  
+18. Edit hdfs-site.xml file on the master node  
+`sudo vim ~/hadoop-2.6.0/etc/hadoop/hdfs-site.xml`  
+Add the following properties between the configuration tags  
+**\<configuration\>  
+<property\>  
+<name\>dfs.replication\</name\>  
+<value\>2\</value\>  
+</property\>  
+<property\>  
+<name\>dfs.permissions\</name\>  
+<value\>false\</value\>  
+</property\>  
+<property\>  
+<name\>dfs.namenode.name.dir\</name\>  
+<value\>/home/developer/hadoop-2.6.0/namenode\</value\>  
+</property\>  
+<property\>  
+<name\>dfs.datanode.data.dir\</name\>  
+<value\>/home/developer/hadoop-2.6.0/datanode\</value\>  
+</property\>  
+</configuration\>**  
+Save and exit the hdfs-site.xml file.  
+19. Edit hdfs-site.xml file on the slave nodes  
+`sudo vim ~/hadoop-2.6.0/etc/hadoop/hdfs-site.xml`  
+Add the following properties between the configuration tags  
+**\<configuration\>  
+<property\>  
+<name\>dfs.replication\</name\>  
+<value\>2\</value\>  
+</property\>  
+<property\>  
+<name\>dfs.permissions\</name\>  
+<value\>false\</value\>  
+</property\>  
+<property\>  
+<name\>dfs.datanode.data.dir\</name\>  
+<value\>/home/developer/hadoop-2.6.0/datanode\</value\>  
+</property\>  
+</configuration\>**  
+Save and exit the hdfs-site.xml file.  
+20. Copy the template file mapred-site.xml.template as mapred-site.xml  
+to the same directory. This will be on both master and slave nodes.  
+`cp ~/hadoop-2.6.0/etc/hadoop/mapred-site.xml.template ~/hadoop-2.6.0/etc/hadoop/mapred-site.xml`  
+21. Edit this mapred-site.xml file on both master and slave nodes  
+`sudo vim ~/hadoop-2.6.0/etc/hadoop/mapred-site.xml`  
+Add the following properties between the configuration tags  
+**\<configuration\>  
+<property\>  
+<name\>mapreduce.framework.name\</name\>  
+<value\>yarn\</value\>  
+</property\>  
+</configuration\>**  
+Save and exit the mapred-site.xml file.  
+22. Edit the yarn-site.xml file on both master and slave nodes  
+`sudo vim ~/hadoop-2.6.0/etc/hadoop/yarn-site.xml`  
+Add the following properties between the configuration tags  
+**\<configuration\>  
+<property\>  
+<name\>yarn.nodemanager.aux-services\</name\>  
+<value\>mapreduce_shuffle\</value\>  
+</property\>  
+<property\>  
+<name\>yarn.nodemanager.auxservices.mapreduce.shuffle.class\</name\>  
+<value\>org.apache.hadoop.mapred.ShuffleHandler\</value\>  
+</property\>  
+</configuration\>**  
+Save and exit the yarn-site.xml file.  
+23. Format the namenode  
+`hadoop namenode -format`  
+24.  Start the Hadoop services  
+`~./sbin/start-all.sh`  
+25. Check services are running  
+`jps`  
+Should have the following running:  
+NameNode  
+SecondaryNameNode  
+DataNode  
+ResourceManager  
+NodeManager  
+26. These services can also be viewed through the browser at  
+_master:50070/dfshealth.html_.  
+27. A file system check can also be performed with  
+`hdfs fsck /`  
+28. There will be no directories in HDFS at this point.  
+To add directories  
+`hdfs dfs -mkdir /user/`  
+`hdfs dfs -mkdir /user/developer/`  
+These are the recommended names.  
+The developer directory is to match with the username but is not required.  
+After these two directories are made then -ls with no arguments will show these directories by default.  
+  
+### Possible errors  
+If DataNode is not running its possible it has a different cluster ID than the namenode.  
+To check this first stop the services  
+`~./sbin/stop-all.sh`  
+Check the cluster ID on two files  
+`sudo vim ~/hadoop-2.6.0/datanode/current/VERSION`  
+`sudo vim ~/hadoop-2.6.0/namenode/current/VERSION`  
+If these are different, simply edit the DataNode's version to match the NameNode's version.  
+  
+If the DataNodes are not processing, may need to add the following in their yarn-site.xml file:
+**\<property\>  
+<name\>yarn.resourcemanager.hostname\</name\>  
+<value\>master\</value\>  
+</property\>**  
