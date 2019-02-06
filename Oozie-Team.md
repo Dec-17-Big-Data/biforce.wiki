@@ -1,163 +1,72 @@
 ![Biforce Brand](https://github.com/revaturelabs/biforce/blob/dev/images/biforce-brand.png)
 
-## ETL Team
+The goals of the Redshift/OLAP team are:
+- Set up connection to S3 bucket and store outputs from processing in it.
+- Connect to Redshift and pull data from S3 into a table.
+- Connect Power BI to Redshift and create a report from the data.
 
-## Responsibilities
+Some improvements that could be made in future iterations:
+- In Redshift, find a way to copy from S3 without hard-coding the access keys.
+- Improve metrics to make OLAP reports easier or better.
 
-The ETL is tasked with initial cleansing of the data files obtained from Caliber and creation of a final table containing relevant columns for processing. The process is as follows:
+## S3
+- To set up access to the S3 bucket:
+  - Install the AWS CLI
+  - Configure the S3 conenction with $aws s3 configure
+    - Provide the requested information, region as us-east-1 and default output format as Text
+  - Should now be able to access the bucket with $aws s3 ls <bucket_name>
+    - Some more commands that can be used with s3: https://docs.aws.amazon.com/cli/latest/reference/s3/
 
-1. Import raw data from Caliber to HDFS
-2. Create tables in MySQL to hold the given data
-3. Create table to hold data for the final table
-4. Extract relevant columns for processing and insert relevant data into final table
-5. Export final table to HDFS
+- Within S3:
+  - Can copy files to and from S3 with $aws s3 cp <current_location> <target_location>
+    - S3 locations must be formatted as 's3://bucket-name/path', local locations can be relative paths
+  - Can create folders in the bucket implicitly:
+    - When copying a file to s3 or moving a file within s3, add an extra step to the target location path
+      to create a folder with that name i.e. s3://bucket-name/new-folder/file
 
-Lastly, the process needs to be automated via an Oozie workflow. 
+## RedShift
+- To set up a connection to Redshift:
+  - Install SQL Workbench (SQL Developer has compatibility issues with the required jar)
+  - Download the RedshiftJDBC42-1.2.1.1001 jar online (or the version of the jar that your version of SQL Workbench needs)
+  - When configuring a connection, select RedsShift as the driver, and input the endpoint, username, and password
+    - Test the connection, if successful, everything should be ready
 
-## Goals
+- List of Redshift commands: https://docs.aws.amazon.com/redshift/latest/dg/c_SQL_commands.html
+  - Creating a table is essentially the same as Hive, with different data types, listed here:
+    - https://docs.aws.amazon.com/redshift/latest/dg/c_Supported_data_types.html
+  - Mainly use copy, which is Redshift's equivalent of Hive's load
+    - Use access_key_id and secret_access_key fields as the authorization section of the copy statement
+      - There is probably a better, more secure way to do this, we had issues figuring out how.
+    - Make sure, after the access key and secret key sections of the copy statement, use 'format as csv' to avoid
+      running into "Delimiter not found" errors.
 
-1. Obtain data stored in Caliber 
+- **The S3 bucket path and both access keys are not included in the pushed script, request access to the info as needed.**
 
-2. Create tables in MySQL with a workable schema to properly store the data
+## Microsoft Power BI
+- Power BI is a business analytic solution that allows visualize data and share information with the hole organization or
+publish it to web. Powerfull tool used to manage large amounts of records with the ability to connect to almost
+every database or data storage.
+- It provides cloud based services along with a desktop interface that you can use to design your dashboard and
+reports to then share them with your organization. It offers data warehouse capabilities including data preparaation,
+data discovery and interactive dashboards.
 
-3. Create Sqoop commands for all export and import commands.
+- This business intelligence tool was used as a OLAP tool to present the findings of your processing.
+- It was used to:
+  - Connect to Redshift.
+  - Create reports with findings.
+  - Design interactive dashboards for better visualization of the data.
 
-4. Create MySQL query to join all tables into one workable table.
+## Connect to Redshift
+  - Go to "Home" section of your tab.
+  - Click "Get Data" option.
+  - Select "More..." option.
+  - Choose "Database" at the left part of the window and click Amazon Redshift.
+  - A window will open for you to enter your server url and the name of the database and click "Ok".
+  - Write your credentials username and password and click "Connect".
+  - Select your tables and click "Load".
+  - DONE!
 
-5. Test all Sqoop commands on local machine.
-
-6. Coordinate with Oozie team to convert Sqoop jobs into Oozie actions.
-
-7. Encrypt passwords to implement Sqoop commands to import from Caliber.
-
-8. Add Caliber Sqoop imports into Oozie.
-
-## Procedures
-
-1. Create database and tables in MySQL database using below commands: 
-
-	```SQL
-	CREATE DATABASE BATTERY_STAGING;
-
-	use BATTERY_STAGING;
-
-	CREATE TABLE BATTERY_TEST (SURROGATE_KEY INT NOT NULL AUTO_INCREMENT, TEST_TYPE INT, RAW_SCORE DECIMAL(3, 0), SCORE DECIMAL(5, 2), TEST_PERIOD INT, TEST_CATEGORY INT, BUILDER_ID INT, GROUP_ID INT, GROUP_TYPE INT, BATTERY_ID INT, BATTERY_STATUS INT, PRIMARY KEY(SURROGATE_KEY));
-
-	CREATE TABLE BATTERY (TRAINEE_ID INT, TRAINING_STATUS VARCHAR(20), BATCH_ID INT, INDEX(TRAINEE_ID, BATCH_ID));
-
-	CREATE TABLE BATTERY_GROUP (BATCH_ID INT, SKILL_TYPE VARCHAR(20), TRAINER_ID INT, INDEX(BATCH_ID));
-
-	CREATE TABLE BATTERY_QUALITATIVE (NOTE_ID INT, QC_STATUS VARCHAR(20), NOTE_TYPE VARCHAR(20), WEEK_NUMBER INT, BATCH_ID INT, TRAINEE_ID INT, INDEX(QC_STATUS, TRAINEE_ID));
-
-	CREATE TABLE BATTERY_QUANTITATIVE (GRADE_ID INT, SCORE DECIMAL(5, 2), ASSESSMENT_ID INT, TRAINEE_ID INT, INDEX(ASSESSMENT_ID, TRAINEE_ID));
-
-	CREATE TABLE BATTERY_ASSESSMENT (ASSESSMENT_ID INT, RAW_SCORE INT, ASSESSMENT_TYPE VARCHAR(20), WEEK_NUMBER INT, BATCH_ID INT, ASSESSMENT_CATEGORY INT, INDEX(ASSESSMENT_ID, BATCH_ID));
-	```
-	
-2. Create Sqoop jobs that will be run in an Oozie workflow. Keep in mind that the connection address and login credentials will vary.
-	
-	```SQL
-	sqoop job \ 
-	--create battery_test_join \
-	-- eval \
-	--connect jdbc:mysql://sandbox-hdp.hortonworks.com/BATTERY_STAGING \
-	--username root \
-	--password ? \
-	-e "INSERT INTO BATTERY_TEST (TEST_TYPE, RAW_SCORE, SCORE, TEST_PERIOD, TEST_CATEGORY, BUILDER_ID, GROUP_ID, GROUP_TYPE, BATTERY_ID, BATTERY_STATUS)
-	SELECT
-		CASE 
-			WHEN UPPER(A.ASSESSMENT_TYPE) = 'VERBAL' THEN 1 
-			WHEN UPPER(A.ASSESSMENT_TYPE) = 'EXAM' THEN 2
-			WHEN UPPER(A.ASSESSMENT_TYPE) = 'PROJECT' THEN 3
-			WHEN UPPER(A.ASSESSMENT_TYPE) = 'OTHER' THEN 4
-			ELSE 0
-		END,
-		A.RAW_SCORE, 
-		Q.SCORE,
-		A.WEEK_NUMBER,
-		A.ASSESSMENT_CATEGORY,
-		G.TRAINER_ID,
-		G.BATCH_ID,
-		CASE 
-			WHEN UPPER(G.SKILL_TYPE) = 'SDET' THEN 1 
-			WHEN UPPER(G.SKILL_TYPE) = 'J2EE' THEN 2
-			WHEN UPPER(G.SKILL_TYPE) = 'OTHER' THEN 3
-			WHEN UPPER(G.SKILL_TYPE) = 'BPM' THEN 4
-			WHEN UPPER(G.SKILL_TYPE) = 'NET' THEN 5
-			WHEN UPPER(G.SKILL_TYPE) = 'BPM' THEN 6
-			WHEN UPPER(G.SKILL_TYPE) = 'MICROSERVICES' THEN 7
-			ELSE 0
-		END,
-		Q.TRAINEE_ID,
-		CASE
-			WHEN UPPER(B.TRAINING_STATUS) = 'DROPPED' THEN 0
-			WHEN UPPER(B.TRAINING_STATUS) = 'EMPLOYED' THEN 1
-			WHEN UPPER(B.TRAINING_STATUS) = 'TRAINING' THEN 2
-			WHEN UPPER(B.TRAINING_STATUS) = 'SIGNED' THEN 3
-			WHEN UPPER(B.TRAINING_STATUS) = 'CONFIRMED' THEN 4
-			WHEN UPPER(B.TRAINING_STATUS) = 'MARKETING' THEN 5
-			ELSE 6
-		END
-	FROM BATTERY_ASSESSMENT A, BATTERY_GROUP G, BATTERY_QUANTITATIVE Q, BATTERY B
-	WHERE A.ASSESSMENT_ID = Q.ASSESSMENT_ID
-	AND A.BATCH_ID = G.BATCH_ID
-	AND Q.TRAINEE_ID = B.TRAINEE_ID
-
-	UNION ALL
-
-	SELECT 
-		CASE 
-			WHEN UPPER(Q.NOTE_TYPE) = 'TRAINEE' THEN 5 
-			WHEN UPPER(Q.NOTE_TYPE) = 'QC_TRAINEE' THEN 6
-			WHEN UPPER(Q.NOTE_TYPE) = 'BATCH' THEN 7
-			WHEN UPPER(Q.NOTE_TYPE) = 'QC_BATCH' THEN 8
-			ELSE 0
-		END,
-		100, 
-		CASE 
-			WHEN UPPER(Q.QC_STATUS) = 'POOR' THEN 65 
-			WHEN UPPER(Q.QC_STATUS) = 'AVERAGE' THEN 75
-			WHEN UPPER(Q.QC_STATUS) = 'GOOD' THEN 85
-			WHEN UPPER(Q.QC_STATUS) = 'SUPERSTAR' THEN 95
-			ELSE 0
-		END,
-		Q.WEEK_NUMBER,
-		0,
-		G.TRAINER_ID,
-		G.BATCH_ID,
-		CASE 
-			WHEN UPPER(G.SKILL_TYPE) = 'SDET' THEN 1 
-			WHEN UPPER(G.SKILL_TYPE) = 'J2EE' THEN 2
-			WHEN UPPER(G.SKILL_TYPE) = 'OTHER' THEN 3
-			WHEN UPPER(G.SKILL_TYPE) = 'BPM' THEN 4
-			WHEN UPPER(G.SKILL_TYPE) = 'NET' THEN 5
-			WHEN UPPER(G.SKILL_TYPE) = 'BPM' THEN 6
-			WHEN UPPER(G.SKILL_TYPE) = 'MICROSERVICES' THEN 7
-			ELSE 0
-		END,
-		B.TRAINEE_ID,
-		CASE
-			WHEN UPPER(B.TRAINING_STATUS) = 'DROPPED' THEN 0
-			WHEN UPPER(B.TRAINING_STATUS) = 'EMPLOYED' THEN 1
-			WHEN UPPER(B.TRAINING_STATUS) = 'TRAINING' THEN 2
-			WHEN UPPER(B.TRAINING_STATUS) = 'SIGNED' THEN 3
-			WHEN UPPER(B.TRAINING_STATUS) = 'CONFIRMED' THEN 4
-			WHEN UPPER(B.TRAINING_STATUS) = 'MARKETING' THEN 5
-			ELSE 6
-		END
-	FROM BATTERY B, BATTERY_QUALITATIVE Q, BATTERY_GROUP G
-	WHERE Q.TRAINEE_ID = B.TRAINEE_ID
-	AND G.BATCH_ID = B.BATCH_ID
-	AND Q.QC_STATUS IS NOT NULL;"
-
-3. Create an encrypted password for connection to Caliber. You will be prompted to enter the password when you run the below command. Refer to link (https://www.ericlin.me/2015/06/securely-managing-passwords-in-sqoop/) for reference: 
-
-```
-hadoop credential create mydb.password.alias -provider jceks://hdfs/user/root/mysql.password.jceks
-```
-	
-4. Refer to Oozie workflow for automated Sqoop commands. Remember the above commands must be completed **before** the Oozie workflow will work!
-
-## Results
-
-We were able to successfully run all the Sqoop tasks through Oozie using Hortonworks. One of the major drawbacks was processing the initial complex query on MySQL but this issue was resolved by adding INDEXs on the columns that were used in the WHERE clause to speed up querying speed. 
+ ## Create and Design Reports
+  - Look for resources like powerbi.com, youtube tutorials, and web tutorials.
+  - One really good tutorial:
+    - https://www.youtube.com/watch?v=1bysgMsPwC4&list=PL7GQQXV5Z8ef2SjkDpLnvsz7TAQjlzlpO
