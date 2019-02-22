@@ -17,15 +17,22 @@
 2. Run SQL queries and filters in OLAP to quickly find indicators(Looking for areas where there was a large gap between pass/fail ratio)
 3. Translate transformations and SQL code into Spark Application
 
-# Indicators
-Indicators represent analysis on a single battery.
->Those who scored similarly(+/- 10) on each of the first 3 test types(Verbal,Exam,Project) tests taken in periods 1, 2, and 3
+# Logistic regression model
+1. Available data (With a status of 0 for 'Dropped' or 1 for 'Employed') was first split into 10 buckets.
+2. A percentage chance of being dropped was found for each bucket.
+3. 
 
-## Steps to find indicator
-1. Filter the sample data to contain only the batteries that passed, failed, or made it to late stage training.
-2. Find those that scored similarly to the analyzed battery id (+/-10)
-3. Divide the amount of people who scored similarly and failed by all those who scored similarly
-4. Return the value as a percentage, as well as the amount of scored similarly and an explanation.
-5. Perform a weighted average using all indicator values, to get a final percentage and sample size.
+## Applying the model
+1. In order to make use of RDD methods, the following approach was used.
+Given:
+-Three independent drop chances, T1, T2, T3 and three coefficients of determination (r^2), ie r1, r2, r3.
+-A battery can have multiple tests of any given type, ie T1_a, T1_b, T1_c, T2_a, T2_b...
+-We want to weight each test by its r^2 value in the following form, where rs = r1+r1+r2+r3:
+-Resultant_drop_chance = T1_a*r1/rs + T1_a*r1/rs + T2*r2/rs + T3*r3/rs
+Solution:
+-Multiply each test by its associated r^2
+-Sum up these products with reduceBy
+-Sum up the individual r^2's
+-Divide the total by rs to get something like (T1_a*r1 + T1_a*r1 + T2*r2 + T3*r3)/rs for each battery.
 
-
+## Control
