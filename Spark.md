@@ -25,14 +25,14 @@
 ## Applying the model
 1. In order to make use of RDD methods, the following approach was used.
 Given:
--Three independent drop chances, T1, T2, T3 and three coefficients of determination (r^2), ie r1, r2, r3.
--A battery can have multiple tests of any given type, ie T1_a, T1_b, T1_c, T2_a, T2_b...
--We want to weight each test by its r^2 value in the following form, where rs = r1+r1+r2+r3:
--Resultant_drop_chance = T1_a*r1/rs + T1_a*r1/rs + T2*r2/rs + T3*r3/rs
+>Three independent drop chances, T1, T2, T3 and three coefficients of determination (r^2), ie r1, r2, r3.
+>A battery can have multiple tests of any given type, ie T1_a, T1_b, T1_c, T2_a, T2_b...
+>We want to weight each test by its r^2 value in the following form, where rs = r1+r1+r2+r3:
+>Resultant_drop_chance = T1_a*r1/rs + T1_a*r1/rs + T2*r2/rs + T3*r3/rs
 Solution:
--Multiply each test by its associated r^2
--Sum up these products with reduceBy
--Sum up the individual r^2's
--Divide the total by rs to get something like (T1_a*r1 + T1_a*r1 + T2*r2 + T3*r3)/rs for each battery.
+>Multiply each test by its associated r^2
+>Sum up these products with reduceBy
+>Sum up the individual r^2's
+>Divide the total by rs to get something like (T1_a*r1 + T1_a*r1 + T2*r2 + T3*r3)/rs for each battery.
 
 ## Control
