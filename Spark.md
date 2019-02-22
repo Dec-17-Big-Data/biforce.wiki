@@ -18,6 +18,7 @@
 3. Translate transformations and SQL code into Spark Application
 
 # Logistic regression model
+[Logistic regression](http://vassarstats.net/logreg1.html)
 1. Available data (With a status of 0 for 'Dropped' or 1 for 'Employed') was first split into 10 buckets.
 2. A percentage chance of being dropped was found for each bucket.
 3. 
