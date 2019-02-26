@@ -14,11 +14,11 @@ Sqoop importing tables from Caliber Database into Hive filtering only specific c
 3. Join data from Caliber into a single table.
 4. Export final table to HDFS.
 
-Lastly, the process needs to be automated via an Oozie workflow. 
-
 Process 2:
 Scoop importing all tables from Caliber into the designates S3 bucket. Exporting this information to RedShift for the OLAP team. The process is as follows:
 ***
+
+Lastly, each process needs to be automated via Oozie. 
 
 ## Goals
 
