@@ -4,7 +4,10 @@
 
 ## Responsibilities
 
-The ETL Responsibilities consisted of two major processes. The first process is extract data from Caliber, preform simple transformations, and extract a single table to HDFS. This process is to create a single table only with the information that the Spark team needs. The second process is to extract all of the tables from Caliber straight into the S3 bucket which will get transferred to RedShift. Sqoop importing tables from Caliber Database into Hive filtering only specific columns for the Spark Team. Performing a complex query on the data to join the results into one usable table for the Spark team. Then using a Hive action to export the final table back in HDFS. This entire process also needed to be automated in Oozie. The process is as follows:
+The ETL responsibilities consisted of two major processes. The first process is extract specific data from Caliber, preform simple transformations, and load a single table to HDFS for the Spark team. The second process is to extract all the data from Caliber and load it straight into the S3 bucket which will get transferred to RedShift. 
+
+Process 1:
+Sqoop importing tables from Caliber Database into Hive filtering only specific columns for the Spark Team. Performing a complex query on the data to join the results into one usable table for the Spark team. Then using a Hive action to export the final table back in HDFS. This entire process also needed to be automated in Oozie. The process is as follows:
 
 1. Create a database and table in Hive to hold the data.
 2. Import data from Caliber.
@@ -12,6 +15,10 @@ The ETL Responsibilities consisted of two major processes. The first process is 
 4. Export final table to HDFS.
 
 Lastly, the process needs to be automated via an Oozie workflow. 
+
+Process 2:
+Scoop importing all tables from Caliber into the designates S3 bucket. Exporting this information to RedShift for the OLAP team. The process is as follows:
+***
 
 ## Goals
 
