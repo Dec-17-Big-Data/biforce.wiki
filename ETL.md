@@ -112,3 +112,7 @@ Lastly, the process needs to be automated via an Oozie workflow.
 	```
 
 6. Refer to ETL-Oozie workflow to pull Spark table into S3.
+
+## Results
+
+The final result should be a single table that is given to the Spark team for analysis.
