@@ -1,6 +1,7 @@
 ![Biforce Brand](https://github.com/revaturelabs/biforce/blob/dev/images/biforce-brand.png)
 
 # Goals
+* Allow for automation and scheduling of application processes
 # Implementation
 ## Setup
 ## Execution
