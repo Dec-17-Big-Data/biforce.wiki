@@ -8,7 +8,7 @@
 * Implement incremental importing
 
 ## Implementation
-###Incremental
+### Incremental Imports
 In order to achieve incremental importing, Sqoop commands were created that save Sqoop jobs onto a Sqoop metastore. We used a postgreSQL EC2 instance from AWS as a remote metastore, which allowed for testing creation, deletion, and execution of saved jobs from different machines.
 
 **WARNING:** The Sqoop metastore currently does not allow for concurrent writing, which means that creation or execution of saved Sqoop jobs will result in failure. Keep this in mind when testing from multiple machines or when creating Oozie workflows that run actions in parallel.
