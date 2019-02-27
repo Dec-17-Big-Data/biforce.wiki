@@ -1,15 +1,20 @@
 ![Biforce Brand](https://github.com/revaturelabs/biforce/blob/dev/images/biforce-brand.png)
 ## Goals
 ### Main
-* Retrieve and transform data for Spark analytics and OLAP
-* Retrieve and transform data for storage in data warehouse
+* Retrieve and transform data from Caliber for Spark analytics and OLAP
+* Retrieve and transform data from Caliber for storage in data warehouse
 ### Iteration
-* Reduce the number of data transfer points for ETL process
 * Implement warehousing process
 * Implement incremental importing
-* Implement Hive instead of MySQL database as ODS for transformation of Spark input data
 
 ## Implementation
+###Incremental Imports
+In order to achieve incremental importing, Sqoop commands were created that save Sqoop jobs onto a Sqoop metastore. We used a postgreSQL EC2 instance from AWS as a remote metastore, which allowed for testing creation, deletion, and execution of saved jobs from different machines.
+**WARNING:** The Sqoop metastore currently does not allow for concurrent writing, which means that creation or execution of saved Sqoop jobs will result in failure. Keep this in mind when testing from multiple machines or when creating Oozie workflows that run actions in parallel.
+### OLAP
+### Warehousing
+
+## OLAP
 ### Setup
 ### Execution
 
