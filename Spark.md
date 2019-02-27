@@ -12,6 +12,12 @@
 * Rich Libraries
      - SparkSQL: Help porting existing data loads into a Spark backend with minimal rewriting of the application stack. Only SQL syntax needed.
 
+# Goals
+* Provide a Spark application that can parse an input file of associates, each with an arbitrary number of tests, and predict the chance that each is dropped.
+* Output concise equations that relate each exam type with the predicted drop chance.
+* Determine accuracy metrics by week, to provide a complete picture so that, with supplementary data, the optimal time to make a decision to drop an associate can be determined.
+
+# Running the Jar
 * The current code in SparkAnalysis takes 4 arguments:
   the spark master, the input file, the output file, and a control data output file.
 
@@ -23,15 +29,15 @@
   Locally on Cloudera or HortonWorks, create a directory p3out, and `touch` files sparkOutput.txt and controlOutput.txt
   Set s3Location to an empty string.
   Run `spark-submit --class com.revature.Driver Biforce_Analysis.jar p3in/spark_input.csv p3out/sparkOutput.txt p3out/controlOutput.txt`
-  
-  
+
+# Implementation
 * The only useful data for model building is test data from associates that are employed or dropped. Test data from those in training are filtered out.
 * This data is then split by associate ids (70/30) into model and control data, for building the model and testing its accuracy.
 * The input file contains rows of test scores. It contains 11 columns, of which 5 are used. _c1:test_type, _c3:score, _c4:test period, _c9:associate id, _c10:associate status.
  - If the number of columns is changed in the future, column names as well as RDD row indices will have to be changed. I do not believe it has a significant effect on performance.
 * The output file (sparkOutput) contains rows of associate predictions. It contains 4 columns with no header: associate_id,% Chance to Fail,Most Recent Week,Prediction.
 
-# Logistic regression model
+## Logistic regression model
 [Logistic regression](http://vassarstats.net/logreg1.html)
 The following steps are done for each test type (Exam, Verbal, Project)
 1. Available data (With a status of 0 for 'Dropped' or 1 for 'Employed') is first split into 10 buckets.
