@@ -1,11 +1,15 @@
 ![Biforce Brand](https://github.com/revaturelabs/biforce/blob/dev/images/biforce-brand.png)
 
-### Introduction
-In this iteration, the ETL and Oozie teams were merged into one, thus some information may overlap between two pages.
-
 # Goals
+## Main
 * Schedule and automate entire application
-* 
+## Iteration
+* Remove need for development environment to be part of the final product
+* Reduce the number of data transfer points for ETL process
+* Implement data transfer for warehousing
+* Implement incremental importing
+* Create workflow library
+* Implement Hive instead of MySQL database for transformation of Spark input data
 
 # Implementation
 ## Setup
