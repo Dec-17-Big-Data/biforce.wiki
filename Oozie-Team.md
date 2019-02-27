@@ -4,7 +4,9 @@
 ## Main
 * Schedule and automate entire application
 ## Iteration
-* Create workflow library for OLAP and Warehouse
+* Create workflow library for OLAP and Warehouse ETL
+* Create master workflows for setup and execution of Sqoop jobs
+* Migrate from development environment to EMR
 
 # Implementation
 ## Setup
