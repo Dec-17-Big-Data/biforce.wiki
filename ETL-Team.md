@@ -26,6 +26,7 @@ This process was changed from the previous iteration to use Hive instead of a My
 Pros
 * Reduces the number of steps to load and transform data
 * Automatic schema creation
+
 Cons
 * Uses MapReduce when performing transformation (which can be useful if dealing with large amounts of data)
 
