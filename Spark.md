@@ -12,16 +12,33 @@
 * Rich Libraries
      - SparkSQL: Help porting existing data loads into a Spark backend with minimal rewriting of the application stack. Only SQL syntax needed.
 
-# Our Process
-1. Load data into OLAP tool
-2. Run SQL queries and filters in OLAP to quickly find indicators(Looking for areas where there was a large gap between pass/fail ratio)
-3. Translate transformations and SQL code into Spark Application
+* The current code in SparkAnalysis takes 4 arguments:
+  the spark master, the input file, the output file, and a control data output file.
+
+  On an EMR, in the same directory as the jar, run the code with
+  `spark-submit --master yarn --class com.revature.Driver Biforce_Analysis.jar p3in/spark_input.csv sparkOutput controlOutput`
+  where spark_input.csv is in the HDFS under ~/p3in
+  Output is written to an s3 bucket automatically (consider changing this and just specifying the s3 in the input)
+  
+  Locally on Cloudera or HortonWorks, create a directory p3out, and `touch` files sparkOutput.txt and controlOutput.txt
+  Set s3Location to an empty string.
+  Run `spark-submit --class com.revature.Driver Biforce_Analysis.jar p3in/spark_input.csv p3out/sparkOutput.txt p3out/controlOutput.txt`
+  
+  
+* The only useful data for model building is associates that are employed or dropped. Those in training are filtered out.
+* This data is then split (70/30) into model and control data, for building the model and testing its accuracy.
+* The input file contains 11 columns, of which 5 are used. _c1:test_type, _c3:score, _c4:test period, _c9:associate id, _c10:associate status.
+ - If the number of columns is changed in the future, column names as well as RDD row indices will have to be changed. I do not believe it has a significant effect on performance.
+* The output file (sparkOutput) contains 4 columns with no header: associate_id,% Chance to Fail,Most Recent Week,Prediction
 
 # Logistic regression model
 [Logistic regression](http://vassarstats.net/logreg1.html)
-1. Available data (With a status of 0 for 'Dropped' or 1 for 'Employed') was first split into 10 buckets.
-2. A percentage chance of being dropped was found for each bucket.
-3. 
+The following steps are done for each test type (Exam, Verbal, Project)
+1. Available data (With a status of 0 for 'Dropped' or 1 for 'Employed') is first split into 10 buckets.
+2. A percentage chance of being dropped is found for each bucket.
+3. The natural log of the ratio of dropped to passed is found for each.
+4. This linearizes the model so that simple linear regression can be applied.
+5. The final equation is output as a 2d array of doubles.
 
 ## Applying the model
 1. In order to make use of RDD methods, the following approach was used.
@@ -37,3 +54,14 @@ Solution:
 * Divide the total by rs to get something like (T1_a*r1 + T1_a*r1 + T2*r2 + T3*r3)/rs for each battery.
 
 ## Control
+* The control output file is used for determining week-by-week accuracy, and logging of the equations.
+ - These equations are used to find partial chances of being dropped.
+ - These partial chances are weighted according to the strength of their test's correlation to the drop chance.
+ - They are finally combined into a single drop chance.
+ - The prediction is made by splitting the drop chances control data at the point with the least number of incorrect predictions.
+
+Future iteration considerations:
+- Further optimize ModelFunction for accuracy and (potentially) speed. 
+ - Currently 90% accurate by week 4 with 850 associates, 170 of which are confirmed or dropped.
+ - Currently takes about 2.5 min to run.
+ - Allow for appending of output files, rather than overriding.
