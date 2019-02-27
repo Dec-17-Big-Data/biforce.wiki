@@ -69,7 +69,8 @@ Given:
 
 # Future iteration considerations
  - Consider using Parquet files rather than text.
- - Further optimize ModelFunction for accuracy and (potentially) speed. 
+ - Further optimize ModelFunction for accuracy and (potentially) speed.
+ - Implement Maximum Likelihood Estimator (MLE) method to find the logistic regression parameters b_0 and b_1.  
  - Currently 90% accurate by week 4 with 850 associates, 170 of which are confirmed or dropped.
  - Currently takes about 2.5 min to run.
  - Allow for appending of output files, rather than overriding.
