@@ -23,7 +23,7 @@ For the purpose of this page, OLAP refers to data being used for the Spark job, 
 
 The schema being used in transforming data for Spark Analytics (OLAP) was the same as Caliber, but the introduction of the data warehouse required that we follow its different schema as well. In order to do this, two groups of Sqoop import jobs were created: OLAP and Warehouse.
 
-> **WARNING:** The Sqoop import jobs require that a password alias titled `caliber.password.alias` be created inside `/user/root/caliber.password.jceks` in HDFS. See step 2 in procedures.
+> **WARNING:** The Sqoop import jobs require that a password alias titled `caliber.password.alias` be created inside `/user/root/caliber.password.jceks` in HDFS. To create database, 
 
 ### OLAP ETL
 This process was changed from the previous iteration to use Hive instead of a MySQL database to transform data.
@@ -42,14 +42,10 @@ Cons
 >     USE BIFORCE_STAGING;
 > 	CREATE TABLE IF NOT EXISTS SPARK_DATA (ROWNUM INT, TEST_TYPE INT, RAW_SCORE DECIMAL(3, 0), SCORE DECIMAL(5, 2), TEST_PERIOD INT, TEST_CATEGORY INT, TRAINER_ID INT, BATCH_ID INT, GROUP_TYPE STRING, BATTERY_ID INT, BATTERY_STATUS INT);
 > 	```
-> 2.  Create encrypted password to connect to Caliber. You will be prompted to enter the password when you run the below command: 
-> 	```
-> 	hadoop credential create caliber.password.alias -provider jceks://hdfs/user/root/caliber.password.jceks
-> 	```
-> 3. Store Sqoop import jobs for tables in remote metastore.
-> 4. Run sqoop jobs on local terminal to import selected Caliber tables into Hive. The connection, username, and password may vary. Refer to Oozie hive-import workflows for Sqoop commands.
-> 5. Use a Hive query to join all tables into one workable table for Spark Team. See README for example Query.
-> 6. Run command below in Hive to export the Spark table to HDFS for Spark team to use. Note the directory path.
+> 2. Store Sqoop import jobs for tables in remote metastore.
+> 3. Run sqoop jobs on local terminal to import selected Caliber tables into Hive. The connection, username, and password may vary. Refer to Oozie hive-import workflows for Sqoop commands.
+> 4. Use a Hive query to join all tables into one workable table for Spark Team. See README for example Query.
+> 5. Run command below in Hive to export the Spark table to HDFS for Spark team to use. Note the directory path.
 > 	```
 > 	insert overwrite directory 'user/hadoop/biforce/Spark_Data' row format delimited fields terminated by ',' select * from spark_data; 
 > 	```
