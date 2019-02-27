@@ -61,7 +61,9 @@ Given:
  - The prediction is made by splitting the drop chances control data at the point with the least number of incorrect predictions.
 
 # Future iteration considerations
-- Further optimize ModelFunction for accuracy and (potentially) speed. 
+ - Further optimize ModelFunction for accuracy and (potentially) speed. 
  - Currently 90% accurate by week 4 with 850 associates, 170 of which are confirmed or dropped.
  - Currently takes about 2.5 min to run.
  - Allow for appending of output files, rather than overriding.
+ - An alternative model and some general advice from dec-17-big-data batch member, Timothy Law 
+[Reference: Google Doc](https://drive.google.com/open?id=1_h_t79Mc80EJNG0wwFL_IfG0ZdvxD21HV3zejpIWJdc)
