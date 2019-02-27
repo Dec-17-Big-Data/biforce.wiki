@@ -18,7 +18,7 @@ In order to achieve incremental importing, Sqoop jobs were saved onto a metastor
 **Known Issue:** The current iteration of incremental impport only uses the `append` mode of the `--incremental` flag. This means that the jobs only retrieve new entries from Caliber, not any updated ones (for example, when a trainee status changes).
 
 ### Data Retrieval
-The schema being used in transforming data for Spark Analytics (OLAP) was the same as Caliber, but the introduction of the data warehouse required that we followed its different schema as well. In order to do this, two groups of import jobs were created: OLAP and Warehouse.
+The schema being used in transforming data for Spark Analytics (OLAP) was the same as Caliber, but the introduction of the data warehouse required that we follow its different schema as well. In order to do this, two groups of Sqoop import jobs were created: OLAP and Warehouse.
 
 #### OLAP ETL
 This process was changed from the previous iteration to use Hive instead of a MySQL database to transform data.
