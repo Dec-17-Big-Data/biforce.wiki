@@ -4,12 +4,7 @@
 ## Main
 * Schedule and automate entire application
 ## Iteration
-* Remove need for development environment to be part of the final product
-* Reduce the number of data transfer points for ETL process
-* Implement data transfer for warehousing
-* Implement incremental importing
-* Create workflow library
-* Implement Hive instead of MySQL database for transformation of Spark input data
+* Create workflow library for OLAP and Warehouse
 
 # Implementation
 ## Setup
