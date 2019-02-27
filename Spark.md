@@ -46,12 +46,12 @@ Given:
 * Three independent drop chances, T1, T2, T3 and three coefficients of determination (r^2), ie r1, r2, r3.
 * A battery can have multiple tests of any given type, for example: T1_a, T1_b, T1_c, T2_a, T2_b, T3_a ...
 * We want to weight each test by its r^2 value in the following form, where, for the above example, rs = r1×3+r2×2+r3×1 = r1×(#of test type 1 available) + r2×(# of type 2 available)...
-* Resultant_drop_chance = T1_a*r1/rs + T1_b*r1/rs + T1_c*r1/rs + T2_a*r2/rs + T2_b*r2/rs + T3_a*r3/rs...
+* Resultant_drop_chance = T1_a×r1/rs + T1_b×r1/rs + T1_c×r1/rs + T2_a×r2/rs + T2_b×r2/rs + T3_a×r3/rs...
 * Solution:
 * Multiply each test by its associated r^2
 * Sum up these products with reduceBy
 * Sum up the individual r^2's
-* Divide the total by rs to get something like (T1_a*r1 + T1_a*r1 + T2*r2 + T3*r3)/rs for each battery.
+* Divide the total by rs to get something like (T1_a×r1 + T1_a×r1 + T2×r2 + T3×r3)/rs for each battery.
 
 ## Control
 * The control output file is used for determining week-by-week accuracy, and logging of the equations.
