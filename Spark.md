@@ -25,11 +25,11 @@
   Run `spark-submit --class com.revature.Driver Biforce_Analysis.jar p3in/spark_input.csv p3out/sparkOutput.txt p3out/controlOutput.txt`
   
   
-* The only useful data for model building is associates that are employed or dropped. Those in training are filtered out.
-* This data is then split (70/30) into model and control data, for building the model and testing its accuracy.
-* The input file contains 11 columns, of which 5 are used. _c1:test_type, _c3:score, _c4:test period, _c9:associate id, _c10:associate status.
+* The only useful data for model building is test data from associates that are employed or dropped. Test data from those in training are filtered out.
+* This data is then split by associate ids (70/30) into model and control data, for building the model and testing its accuracy.
+* The input file contains rows of test scores. It contains 11 columns, of which 5 are used. _c1:test_type, _c3:score, _c4:test period, _c9:associate id, _c10:associate status.
  - If the number of columns is changed in the future, column names as well as RDD row indices will have to be changed. I do not believe it has a significant effect on performance.
-* The output file (sparkOutput) contains 4 columns with no header: associate_id,% Chance to Fail,Most Recent Week,Prediction
+* The output file (sparkOutput) contains rows of associate predictions. It contains 4 columns with no header: associate_id,% Chance to Fail,Most Recent Week,Prediction.
 
 # Logistic regression model
 [Logistic regression](http://vassarstats.net/logreg1.html)
