@@ -8,6 +8,8 @@
 
 # Implementation 
 ## S3
+- Amazon Simple Storage Service (Amazon S3) is storage for the internet. You can use Amazon S3 to store and retrieve any amount of data at any time, from anywhere on the web.
+
 - To set up access to the S3 bucket:
   - Install the AWS CLI
   - Configure the S3 connection with $aws s3 configure
