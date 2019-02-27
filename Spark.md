@@ -72,5 +72,9 @@ Given:
  - Currently 90% accurate by week 4 with 850 associates, 170 of which are confirmed or dropped.
  - Currently takes about 2.5 min to run.
  - Allow for appending of output files, rather than overriding.
+ - Name columns in the datasets so they don't have the confusing default names of _c0, _c1, _c2...
+ - Drop unnecessary columns. Coordinate with the ETL/Oozie team so they aren't included in the input at all.
+ - Consider including assessment category (_c5) if more data is available.
+ - Sentiment analysis of comments.
  - An alternative model and some general advice from dec-17-big-data batch member, Timothy Law 
 [Reference: Google Doc](https://drive.google.com/open?id=1_h_t79Mc80EJNG0wwFL_IfG0ZdvxD21HV3zejpIWJdc)
