@@ -19,10 +19,14 @@ We've written a shell script named setup.sh that will create required HDFS direc
 > **Script Usage Procedure**
 > 1. Ensure the oozie folder is inside the environment in which you wish to use it.
 > 2. Navigate into the Oozie folder
-> 3. From the CLI, type the command `dos2unix setup.sh` as editing the file in Windows causes it to use different internal formatting from Linux/Unix and thus cannot be read properly.
+> 3. From the CLI, type the command `dos2unix setup.sh` to ensure that the script's internal formatting is set to Linux/Unix instead of Windows.
 > 3. From the CLI, type the command `sh setup.sh` to run the script.
 > 4. Once the script is done, follow the manual steps that must be done at the end of it.
+>
+>**WARNING** If editing setup.sh outside of the testing environment, make sure to run 'dos2unix' before trying to run the script again.
 
+#### OLAP
+#### Warehouse
 ### Execution
 ### Missing Implementation
 
