@@ -1,11 +1,17 @@
 ![Biforce Brand](https://github.com/revaturelabs/biforce/blob/dev/images/biforce-brand.png)
 
 # Goals
-* Allow for automation and scheduling of application processes
+## Main
+* Scheduling and automation of entire application process
+## Current Iteration
+* Reduce the number of points in data transfer
+* Add incremental imports
+
 # Implementation
 ## Setup
 ## Execution
-# Missing Implementation
+## Missing Implementation
+
 # Known Issues
 
 # Purpose of Oozie
