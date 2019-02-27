@@ -1,11 +1,11 @@
 ![Biforce Brand](https://github.com/revaturelabs/biforce/blob/dev/images/biforce-brand.png)
 
+### Introduction
+In this iteration, the ETL and Oozie teams were merged into one, thus some information may overlap between two pages.
+
 # Goals
-## Main
-* Scheduling and automation of entire application process
-## Current Iteration
-* Reduce the number of points in data transfer
-* Add incremental imports
+* Schedule and automate entire application
+* 
 
 # Implementation
 ## Setup
