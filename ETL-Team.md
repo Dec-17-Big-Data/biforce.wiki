@@ -1,6 +1,18 @@
 ![Biforce Brand](https://github.com/revaturelabs/biforce/blob/dev/images/biforce-brand.png)
 
-## ETL Team
+# Goals
+## Main
+* Retrieve and transform data for Spark analytics and OLAP
+* Retrieve and transform data for storage in data warehouse
+## Iteration
+* Reduce the number of data transfer points for ETL process
+* Implement warehousing process
+* Implement incremental importing
+* Implement Hive instead of MySQL database as ODS for transformation of Spark input data
+
+# Implementation
+## Setup
+## Execution
 
 ## Responsibilities
 
