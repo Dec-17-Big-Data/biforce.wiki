@@ -17,8 +17,12 @@ In order to achieve incremental importing, Sqoop jobs were saved onto a metastor
 
 **Known Issue:** The current iteration of incremental impport only uses the `append` mode of the `--incremental` flag. This means that the jobs only retrieve new entries from Caliber, not any updated ones (for example, when a trainee status changes).
 
-### Data Retrieval
+### OLAP vs Warehouse
+OLAP refers to data being used for the Spark job, which is what is used in reports. Warehouse refers to data that will be transferred directly into the data warehouse from Caliber.
+
 The schema being used in transforming data for Spark Analytics (OLAP) was the same as Caliber, but the introduction of the data warehouse required that we follow its different schema as well. In order to do this, two groups of Sqoop import jobs were created: OLAP and Warehouse.
+
+**WARNING:** The Sqoop import jobs require that a password alias titled `caliber.password.alias` be created inside `/user/root/caliber.password.jceks` in HDFS.
 
 #### OLAP ETL
 This process was changed from the previous iteration to use Hive instead of a MySQL database to transform data.
@@ -29,6 +33,14 @@ Pros
 
 Cons
 * Uses MapReduce when performing transformation (which can be useful if dealing with large amounts of data)
+
+Steps:
+1. 
+2. Create password alias for Caliber password.
+3. Sqoop import specific tables from Caliber into Hive.
+4. Create Hive query to join all tables into one workable table for Spark Team.
+5. Export Spark table into HDFS.
+6. Refer to ETL-Oozie workflow to export Spark data from HDFS to the S3.
 
 #### Warehouse ETL
 
