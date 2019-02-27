@@ -6,7 +6,9 @@
 ## Iteration
 * Implement warehousing process
 * Implement incremental importing
+* Design new data flow to accommodate for warehousing.
 * Implement Hive instead of MySQL database as ODS for transformation of Spark input data
+* Have Oozie team convert all Sqoop jobs into workflows for automation.
 
 # Implementation
 For clarification on any topic, please visit [The Apache Sqoop User Guide](https://sqoop.apache.org/docs/1.4.1-incubating/SqoopUserGuide.html).
