@@ -5,19 +5,6 @@
 * Output concise equations that relate each exam type with the predicted drop chance.
 * Determine accuracy metrics by week, to provide a complete picture so that, with supplementary data, the optimal time to make a decision to drop an associate can be determined.
 
-# Running the Jar
-* The current code in SparkAnalysis takes 4 arguments:
-  the spark master, the input file, the output file, and a control data output file.
-
-  On an EMR, in the same directory as the jar, run the code with
-  `spark-submit --master yarn --class com.revature.Driver Biforce_Analysis.jar p3in/spark_input.csv sparkOutput controlOutput`
-  where spark_input.csv is in the HDFS under ~/p3in
-  Output is written to an s3 bucket automatically (consider changing this and just specifying the s3 in the input)
-  
-  Locally on Cloudera or HortonWorks, create a directory p3out, and `touch` files sparkOutput.txt and controlOutput.txt
-  Set s3Location to an empty string.
-  Run `spark-submit --class com.revature.Driver Biforce_Analysis.jar p3in/spark_input.csv p3out/sparkOutput.txt p3out/controlOutput.txt`
-
 # Implementation
 ## What is Spark?
 >Apache Spark is a fast and general-purpose cluster computing system. It provides high-level APIs in Java, Scala, Python and R, and an optimized engine that supports general execution graphs. It also supports a rich set of higher-level tools including Spark SQL for SQL and structured data processing, MLlib for machine learning, GraphX for graph processing, and Spark Streaming. 
@@ -30,6 +17,19 @@
 * Machine Learning Capabilities
 * Rich Libraries
      - SparkSQL: Help porting existing data loads into a Spark backend with minimal rewriting of the application stack. Only SQL syntax needed.
+
+## Running the Jar
+* The current code in SparkAnalysis takes 4 arguments:
+  the spark master, the input file, the output file, and a control data output file.
+
+  On an EMR, in the same directory as the jar, run the code with
+  `spark-submit --master yarn --class com.revature.Driver Biforce_Analysis.jar p3in/spark_input.csv sparkOutput controlOutput`
+  where spark_input.csv is in the HDFS under ~/p3in
+  Output is written to an s3 bucket automatically (consider changing this and just specifying the s3 in the input)
+  
+  Locally on Cloudera or HortonWorks, create a directory p3out, and `touch` files sparkOutput.txt and controlOutput.txt
+  Set s3Location to an empty string.
+  Run `spark-submit --class com.revature.Driver Biforce_Analysis.jar p3in/spark_input.csv p3out/sparkOutput.txt p3out/controlOutput.txt`
 
 ## Overview
 * The only useful data for model building is test data from associates that are employed or dropped. Test data from those in training are filtered out.
