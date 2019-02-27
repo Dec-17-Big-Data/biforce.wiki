@@ -47,13 +47,12 @@ Cons
 > 	hadoop credential create caliber.password.alias -provider jceks://hdfs/user/root/caliber.password.jceks
 > 	```
 > 3. Store Sqoop import jobs for tables in remote metastore.
-> 4. Run sqoop jobs on local terminal to import selected Caliber tables into Hive. The connection, username, and password may vary. Refer to Oozie import workflows for Sqoop commands.
+> 4. Run sqoop jobs on local terminal to import selected Caliber tables into Hive. The connection, username, and password may vary. Refer to Oozie hive-import workflows for Sqoop commands.
 > 5. Use a Hive query to join all tables into one workable table for Spark Team. See README for example Query.
 > 6. Run command below in Hive to export the Spark table to HDFS for Spark team to use. Note the directory path.
 > 	```
 > 	insert overwrite directory 'user/hadoop/biforce/Spark_Data' row format delimited fields terminated by ',' select * from spark_data; 
 > 	```
-> 6. Refer to ETL-Oozie workflow to pull Spark table into S3.
-> The final result should be a single table that is given to the Spark team for analysis.
+> 6. Hand spark_data file to Spark team for analysis.
 ### Warehouse ETL
 Sqoop jobs have been created that import data incrementally from Caliber directly into S3. See Oozie warehouse-import workflows to view Sqoop commands.
