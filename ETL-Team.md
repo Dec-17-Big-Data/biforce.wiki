@@ -36,43 +36,27 @@ Cons
 
 > **Procedure**
 > 1. Create database and Spark table in Hive using commands: 
-
 > 	```SQL
 >     CREATE DATABASE IF NOT EXISTS BIFORCE_STAGING;
-
 >     USE BIFORCE_STAGING;
-
 > 	CREATE TABLE IF NOT EXISTS SPARK_DATA (ROWNUM INT, TEST_TYPE INT, RAW_SCORE DECIMAL(3, 0), SCORE DECIMAL(5, 2), TEST_PERIOD INT, TEST_CATEGORY INT, TRAINER_ID INT, BATCH_ID INT, GROUP_TYPE STRING, BATTERY_ID INT, BATTERY_STATUS INT);
 > 	```
-
 > 2.  Create encrypted password to connect to Caliber. You will be prompted to enter the password when you run the below command: 
-
 > 	```
 > 	hadoop credential create caliber.password.alias -provider jceks://hdfs/user/root/caliber.password.jceks
 > 	```
-
 > 3. Run sqoop jobs on local terminal to import selected Caliber tables into Hive. The connection, username, and password may vary.
-
 > 	```
 > 	sqoop import -Dhadoop.security.credential.provider.path=jceks://hdfs/user/root/caliber.password.jceks --connect jdbc:oracle:thin:@caliber-snap.cgbbs6xdwjwh.us-west-2.rds.amazonaws.com:1521/orcl --username caliber --password-alias caliber.password.alias --table CALIBER_TRAINEE --hive-import --hive-table biforce_staging.caliber_trainee --hive-drop-import-delims
-
 > 	sqoop import -Dhadoop.security.credential.provider.path=jceks://hdfs/user/root/caliber.password.jceks --connect jdbc:oracle:thin:@caliber-snap.cgbbs6xdwjwh.us-west-2.rds.amazonaws.com:1521/orcl --username caliber --password-alias caliber.password.alias --table CALIBER_TRAINER --hive-import --hive-table biforce_staging.caliber_trainer --hive-drop-import-delims
-
 > 	sqoop import -Dhadoop.security.credential.provider.path=jceks://hdfs/user/root/caliber.password.jceks --connect jdbc:oracle:thin:@caliber-snap.cgbbs6xdwjwh.us-west-2.rds.amazonaws.com:1521/orcl --username caliber --password-alias caliber.password.alias --table CALIBER_BATCH --hive-import --hive-table biforce_staging.caliber_batch --hive-drop-import-delims
-
 > 	sqoop import -Dhadoop.security.credential.provider.path=jceks://hdfs/user/root/caliber.password.jceks --connect jdbc:oracle:thin:@caliber-snap.cgbbs6xdwjwh.us-west-2.rds.amazonaws.com:1521/orcl --username caliber --password-alias caliber.password.alias --table CALIBER_NOTE --hive-import --hive-table biforce_staging.caliber_note --hive-drop-import-delims
-
 > 	sqoop import -Dhadoop.security.credential.provider.path=jceks://hdfs/user/root/caliber.password.jceks --connect jdbc:oracle:thin:@caliber-snap.cgbbs6xdwjwh.us-west-2.rds.amazonaws.com:1521/orcl --username caliber --password-alias caliber.password.alias --table CALIBER_GRADE --hive-import --hive-table biforce_staging.caliber_grade --hive-drop-import-delims
-
 > 	sqoop import -Dhadoop.security.credential.provider.path=jceks://hdfs/user/root/caliber.password.jceks --connect jdbc:oracle:thin:@caliber-snap.cgbbs6xdwjwh.us-west-2.rds.amazonaws.com:1521/orcl --username caliber --password-alias caliber.password.alias --table CALIBER_ASSESSMENT --hive-import --hive-table biforce_staging.caliber_assessment --hive-drop-import-delims
-
 > 	sqoop import -Dhadoop.security.credential.provider.path=jceks://hdfs/user/root/caliber.password.jceks --connect jdbc:oracle:thin:@caliber-snap.cgbbs6xdwjwh.us-west-2.rds.amazonaws.com:1521/orcl --username caliber --password-alias caliber.password.alias --table CALIBER_CATEGORY --hive-import --hive-table biforce_staging.caliber_category --hive-drop-import-delims
-
 > 	sqoop import -Dhadoop.security.credential.provider.path=jceks://hdfs/user/root/caliber.password.jceks --connect jdbc:oracle:thin:@caliber-snap.cgbbs6xdwjwh.us-west-2.rds.amazonaws.com:1521/orcl --username caliber --password-alias caliber.password.alias --table CALIBER_ADDRESS --hive-import --hive-table biforce_staging.caliber_address --hive-drop-import-delims
 > 	```
-
 > 4. Create a Hive query to join all tables into one workable table for Spark Team.
-> 	
 > 	```SQL
 > 	INSERT OVERWRITE TABLE SPARK_DATA
 >         SELECT ROW_NUMBER() OVER (), Q.* FROM
@@ -103,9 +87,7 @@ Cons
 >                 WHERE CALIBER_ASSESSMENT.ASSESSMENT_ID = CALIBER_GRADE.ASSESSMENT_ID
 >                 AND CALIBER_ASSESSMENT.BATCH_ID = CALIBER_BATCH.BATCH_ID
 >                 AND CALIBER_GRADE.TRAINEE_ID = CALIBER_TRAINEE.TRAINEE_ID
-
 >                 UNION ALL
-
 >                 SELECT
 >                 CASE 
 > 	            WHEN UPPER(CALIBER_NOTE.NOTE_TYPE) = 'TRAINEE' THEN 5 
@@ -139,18 +121,13 @@ Cons
 >                 AND CALIBER_BATCH.BATCH_ID = CALIBER_TRAINEE.BATCH_ID
 >                 AND CALIBER_NOTE.QC_STATUS IS NOT NULL) Q;
 > 	```
-
 > 5. Run command below in Hive to export the Spark table to HDFS for Spark team to use. Note the directory path.
-
 > 	```
 > 	insert overwrite directory 'user/hadoop/biforce/Spark_Data' row format delimited fields terminated by ',' select * from spark_data; 
 > 	```
-
 > 6. Refer to ETL-Oozie workflow to pull Spark table into S3.
-
-> ## Results
-
 > The final result should be a single table that is given to the Spark team for analysis.
+
 
 #### Warehouse ETL
 
