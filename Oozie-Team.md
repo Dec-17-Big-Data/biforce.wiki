@@ -9,7 +9,20 @@
 * Migrate from development environment to EMR
 
 ## Implementation
+For clarification on any Oozie concepts, please refer to [The Apache oozie User Guide](https://oozie.apache.org/docs/4.3.1/WorkflowFunctionalSpec.html).
+
+Implementation of Oozie workflow library is based on ETL team data flow structure and is broken into two main categories: Setup and Execution.
+
 ### Setup
+#### Setup Script
+We've written a shell script named setup.sh that will create required HDFS directories as well as move necessary files to help get set up quickly for testing. For further information, comments have been written in the script itself.
+> **Script Usage Procedure**
+> 1. Ensure the oozie folder is inside the environment in which you wish to use it.
+> 2. Navigate into the Oozie folder
+> 3. From the CLI, type the command `dos2unix setup.sh` as editing the file in Windows causes it to use different internal formatting from Linux/Unix and thus cannot be read properly.
+> 3. From the CLI, type the command `sh setup.sh` to run the script.
+> 4. Once the script is done, follow the manual steps that must be done at the end of it.
+
 ### Execution
 ### Missing Implementation
 
