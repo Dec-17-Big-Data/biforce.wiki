@@ -1,7 +1,7 @@
 ![Biforce Brand](https://github.com/revaturelabs/biforce/blob/dev/images/biforce-brand.png)
 
 # Goals
-- Establish Warehousing Solution for the data.
+- Establish warehousing solution for the data.
 - Migrate existing date into the data warehouse
 - Visualize data in data warehouse as well as predictions based on the data.
 - Provide notification via email based on the status of data.
