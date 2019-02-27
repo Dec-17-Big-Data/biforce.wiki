@@ -60,7 +60,7 @@ Given:
  - They are finally combined into a single drop chance.
  - The prediction is made by splitting the drop chances control data at the point with the least number of incorrect predictions.
 
-# Future iteration considerations:
+# Future iteration considerations
 - Further optimize ModelFunction for accuracy and (potentially) speed. 
  - Currently 90% accurate by week 4 with 850 associates, 170 of which are confirmed or dropped.
  - Currently takes about 2.5 min to run.
