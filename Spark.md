@@ -1,17 +1,5 @@
 ![Biforce Brand](https://github.com/revaturelabs/biforce/blob/dev/images/biforce-brand.png)
 
-# What is Spark?
->Apache Spark is a fast and general-purpose cluster computing system. It provides high-level APIs in Java, Scala, Python and R, and an optimized engine that supports general execution graphs. It also supports a rich set of higher-level tools including Spark SQL for SQL and structured data processing, MLlib for machine learning, GraphX for graph processing, and Spark Streaming. 
-[Reference: Spark documentation](https://spark.apache.org/docs/latest/index.html)
-
-# Why Spark?
-* Speed
-     - In-memory processing
-* Real-time processing
-* Machine Learning Capabilities
-* Rich Libraries
-     - SparkSQL: Help porting existing data loads into a Spark backend with minimal rewriting of the application stack. Only SQL syntax needed.
-
 # Goals
 * Provide a Spark application that can parse an input file of associates, each with an arbitrary number of tests, and predict the chance that each is dropped.
 * Output concise equations that relate each exam type with the predicted drop chance.
@@ -31,6 +19,19 @@
   Run `spark-submit --class com.revature.Driver Biforce_Analysis.jar p3in/spark_input.csv p3out/sparkOutput.txt p3out/controlOutput.txt`
 
 # Implementation
+## What is Spark?
+>Apache Spark is a fast and general-purpose cluster computing system. It provides high-level APIs in Java, Scala, Python and R, and an optimized engine that supports general execution graphs. It also supports a rich set of higher-level tools including Spark SQL for SQL and structured data processing, MLlib for machine learning, GraphX for graph processing, and Spark Streaming. 
+[Reference: Spark documentation](https://spark.apache.org/docs/latest/index.html)
+
+## Why Spark?
+* Speed
+     - In-memory processing
+* Real-time processing
+* Machine Learning Capabilities
+* Rich Libraries
+     - SparkSQL: Help porting existing data loads into a Spark backend with minimal rewriting of the application stack. Only SQL syntax needed.
+
+## Overview
 * The only useful data for model building is test data from associates that are employed or dropped. Test data from those in training are filtered out.
 * This data is then split by associate ids (70/30) into model and control data, for building the model and testing its accuracy.
 * The input file contains rows of test scores. It contains 11 columns, of which 5 are used. _c1:test_type, _c3:score, _c4:test period, _c9:associate id, _c10:associate status.
