@@ -9,9 +9,11 @@
 
 ## Implementation
 ### Incremental Imports
-In order to achieve incremental importing, Sqoop commands were created that save Sqoop jobs onto a Sqoop metastore. We used a postgreSQL EC2 instance from AWS as a remote metastore, which allowed for testing creation, deletion, and execution of saved jobs from different machines.
+In order to achieve incremental importing, Sqoop jobs were saved onto a metastore. We used a postgreSQL EC2 instance from AWS as a remote metastore, which allowed for testing creation, deletion, and execution of saved jobs from different machines. See Apache docs for more information on Sqoop [Jobs](https://sqoop.apache.org/docs/1.4.1-incubating/SqoopUserGuide.html#_literal_sqoop_job_literal) and [Incremental Import](https://sqoop.apache.org/docs/1.4.1-incubating/SqoopUserGuide.html#_incremental_imports).
 
 **WARNING:** The Sqoop metastore currently does not allow for concurrent writing, which means that creation or execution of saved Sqoop jobs will result in failure. Keep this in mind when testing from multiple machines or when creating Oozie workflows that run actions in parallel.
+
+**Known Issue:** The current iteration of incremental impport only uses the `append` mode of the `--incremental` flag. This means that the jobs only retrieve new entries from Caliber, not any updated ones (for example, when a trainee status changes).
 ### OLAP
 ### Warehousing
 
