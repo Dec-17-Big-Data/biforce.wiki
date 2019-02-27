@@ -8,7 +8,7 @@
 * Implement incremental importing
 
 ## Implementation
-For clarification on any topic, please visit [Apache Sqoop Docs](https://sqoop.apache.org/docs/1.4.1-incubating/SqoopUserGuide.html)
+For clarification on any topic, please visit [Apache Sqoop User Guide](https://sqoop.apache.org/docs/1.4.1-incubating/SqoopUserGuide.html).
 ### Incremental Imports
 In order to achieve incremental importing, Sqoop jobs were saved onto a metastore. We used a postgreSQL EC2 instance from AWS as a remote metastore, which allowed for testing creation, deletion, and execution of saved jobs from different machines.
 
