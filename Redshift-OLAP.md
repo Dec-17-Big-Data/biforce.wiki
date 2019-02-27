@@ -1,18 +1,16 @@
 ![Biforce Brand](https://github.com/revaturelabs/biforce/blob/dev/images/biforce-brand.png)
 
-The goals of the Redshift/OLAP team are:
-- Set up connection to S3 bucket and store outputs from processing in it.
-- Connect to Redshift and pull data from S3 into a table.
-- Connect Metabase to Redshift and create a report from the data.
+# Goals
+- Establish Warehousing Solution for the data.
+- Migrate existing date into the data warehouse
+- Visualize data in data warehouse as well as predictions based on the data.
+- Provide notification via email based on the status of data.
 
-Some improvements that could be made in future iterations:
-- In Redshift, find a way to copy from S3 without hard-coding the access keys.
-- Improve metrics to make OLAP reports easier or better.
-
+# Implementation 
 ## S3
 - To set up access to the S3 bucket:
   - Install the AWS CLI
-  - Configure the S3 conenction with $aws s3 configure
+  - Configure the S3 connection with $aws s3 configure
     - Provide the requested information, region as us-east-1 and default output format as Text
   - Should now be able to access the bucket with $aws s3 ls <bucket_name>
     - Some more commands that can be used with s3: https://docs.aws.amazon.com/cli/latest/reference/s3/
