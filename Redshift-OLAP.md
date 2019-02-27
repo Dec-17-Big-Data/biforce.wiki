@@ -26,6 +26,8 @@
 - In addition to using AWS CLI, the S3 bucket can be accessed via S3 Browser
 
 ## RedShift
+- Fast, simple, cost-effective data warehouse that can extend queries to your data lake
+
 - To set up a connection to Redshift:
   - Any database tool compatible with Redshift is sufficient to connect to the database
   - When configuring a connection, select Redshift as the driver and input the endpoint, username, and password
