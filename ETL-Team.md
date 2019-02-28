@@ -21,7 +21,7 @@ In order to achieve incremental importing, Sqoop jobs were saved onto a metastor
 >Furthermore, the current Sqoop commands connect to the metastore by via a connection string that also holds the username and password. For security purposes, the username and password has been removed from the connection string when pushing to Git.
 
 ## OLAP vs Warehouse
-For the purpose of this page, OLAP refers to data being used for the Spark job, which is what is used in reports. Warehouse refers to data that will be transferred directly into the data warehouse from Caliber.
+For the purpose of this page, OLAP refers to data being used for the Spark job, which is what is used in reports. Warehouse refers to data is meant to go directly into the data warehouse.
 
 The schema being used in transforming data for Spark Analytics (OLAP) was the same as Caliber, but the introduction of the data warehouse required that we follow its different schema as well. In order to do this, two groups of Sqoop import jobs were created: OLAP and Warehouse.
 
