@@ -22,7 +22,7 @@ We've written a shell script named setup.sh that will create required HDFS direc
 ## Implementation
 For clarification on any Oozie concepts, please refer to [The Apache oozie User Guide](https://oozie.apache.org/docs/4.3.1/WorkflowFunctionalSpec.html).
 
-Implementation of Oozie workflow library is based on ETL team data flow structure. The library itself is contained within the Oozie folder and is broken into several sections, which we discuss below.
+Sqoop jobs from ETL have been converted into Oozie workflows and make up the Oozie library. In each workflow, the Sqoop command has been broken down into its individual arguments using the `<arg></arg>` tags instead of `<command></command>` tags to ensure that there are no unwanted parsing errors.
 
 ### Setup
 
