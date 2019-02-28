@@ -26,6 +26,8 @@ For clarification on any Oozie concepts, please refer to [The Apache oozie User 
 
 Sqoop jobs from ETL have been converted into Oozie workflows and make up the Oozie library. In each workflow, the Sqoop command has been broken down into its individual arguments using the `<arg></arg>` tags instead of `<command></command>` tags to ensure that there are no unwanted parsing errors.
 
+Furthermore, secure connection arguments, such as username, passwords, and connection strings have been moved to the `biforce-setup.properties` file.
+
 ### Setup
 
 #### OLAP
