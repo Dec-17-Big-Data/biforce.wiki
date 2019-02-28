@@ -26,11 +26,13 @@ For clarification on any Oozie concepts, please refer to [The Apache oozie User 
 
 Sqoop jobs from ETL have been converted into Oozie workflows and make up the Oozie library. In each workflow, the Sqoop command has been broken down into its individual arguments using the `<arg></arg>` tags instead of `<command></command>` tags to ensure that there are no unwanted parsing errors.
 
-Furthermore, secure connection arguments, such as username, passwords, and connection strings have been moved to the `biforce-setup.properties` file.
+Furthermore, secure connection arguments, such as username, passwords, and connection strings have been moved to the biforce-setup.properties file, which is found in the setup sub-directory.
 
 ### Setup
-
+This section of the library is meant to be run only once to create Sqoop import jobs on the Sqoop metastore. This section should be run after running the setup script previously mentioned.
+> **WARNING:** Running the setup workflows will delete and re-create any existing Sqoop jobs on the metastore. This will wipe any preexisting metadata, such as values needed for incremental append.
 #### OLAP
+
 
 #### Warehouse
 
