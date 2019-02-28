@@ -56,8 +56,8 @@ Relevant files:
 Contains files to be called for actual Biforce operation. These workflows call the Sqoop jobs that were created in setup.
 
 Relevant files:
-execute-hive-imports.xml
-execute-warehouse-imports.xml
+* execute-hive-imports.xml
+* execute-warehouse-imports.xml
 ### Incomplete
 * Create biforce-execution.xml workflow to call execute-hive-imports.xml and execute-warehouse-imports.xml sub-workflows.
 * Create biforce-execution.properties file for biforce-execution.xml
