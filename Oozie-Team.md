@@ -42,16 +42,23 @@ biforce-setup.properties
 This section pertains to the workflows that deal with Hive and data for Spark Analysis.
 
 Relevant files:
-delete-hive-imports.xml
-create-hive-imports.xml
+* delete-hive-imports.xml
+* create-hive-imports.xml
 
 #### Warehouse
 Contains workflows that are used for obtaining data that will be going directly to storage.
 
 Relevant files:
-delete-warehouse-imports.xml
-create-warehouse-imports.xml
+* delete-warehouse-imports.xml
+* create-warehouse-imports.xml
 
 ### Execution
-### Missing Implementation
+Contains files to be called for actual Biforce operation. These workflows call the Sqoop jobs that were created in setup.
+
+Relevant files:
+execute-hive-imports.xml
+execute-warehouse-imports.xml
+### Incomplete
 * Create biforce-execution.xml workflow to call execute-hive-imports.xml and execute-warehouse-imports.xml sub-workflows.
+* Create biforce-execution.properties file for biforce-execution.xml
+* Migrate processes into EMR
