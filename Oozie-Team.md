@@ -8,13 +8,7 @@
 * Create master workflows for setup and execution of Sqoop jobs
 * Migrate from development environment to EMR
 
-## Implementation
-For clarification on any Oozie concepts, please refer to [The Apache oozie User Guide](https://oozie.apache.org/docs/4.3.1/WorkflowFunctionalSpec.html).
-
-Implementation of Oozie workflow library is based on ETL team data flow structure and is broken into two main categories: Setup and Execution.
-
-### Setup
-#### Setup Script
+## Preparation
 We've written a shell script named setup.sh that will create required HDFS directories as well as move necessary files to help get set up quickly for testing. For further information, comments have been written in the script itself.
 > **Script Usage Procedure**
 > 1. Ensure the oozie folder is inside the environment in which you wish to use it.
@@ -23,10 +17,19 @@ We've written a shell script named setup.sh that will create required HDFS direc
 > 3. From the CLI, type the command `sh setup.sh` to run the script.
 > 4. Once the script is done, follow the manual steps that must be done at the end of it.
 >
->**WARNING** If editing setup.sh outside of the testing environment, make sure to run 'dos2unix' before trying to run the script again.
+>**WARNING:** If editing setup.sh outside of the testing environment, make sure to run 'dos2unix' before trying to run the script again.
+
+## Implementation
+For clarification on any Oozie concepts, please refer to [The Apache oozie User Guide](https://oozie.apache.org/docs/4.3.1/WorkflowFunctionalSpec.html).
+
+Implementation of Oozie workflow library is based on ETL team data flow structure. The library itself is contained within the Oozie folder and is broken into several sections, which we discuss below.
+
+### Setup
 
 #### OLAP
+
 #### Warehouse
+
 ### Execution
 ### Missing Implementation
 
