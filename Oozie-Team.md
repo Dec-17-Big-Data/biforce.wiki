@@ -17,9 +17,9 @@ In the main Oozie folder, there is a shell script named setup.sh that will creat
 > 3. From the CLI, type the command `sh setup.sh` to run the script.
 > 4. Once the script is done, follow the manual steps that must be done at the end of it.
 >
->**WARNING:** If editing setup.sh outside of the testing environment, make sure to run 'dos2unix' before trying to run the script again.
->
->**WARNING:** Be careful when moving or removing files from the Oozie folder, as the setup script expects them to be in their current location in order to successfully run.
+>**WARNING:**
+> * If editing setup.sh outside of the testing environment, make sure to run 'dos2unix' before trying to run the script again.
+> * Be careful when moving or removing files from the Oozie folder, as the setup script expects them to be in their current location in order to successfully run.
 
 ## Implementation
 For clarification on any Oozie concepts, please refer to [The Apache oozie User Guide](https://oozie.apache.org/docs/4.3.1/WorkflowFunctionalSpec.html).
