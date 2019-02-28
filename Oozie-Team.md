@@ -9,7 +9,7 @@
 * Migrate from development environment to EMR
 
 ## Preparation
-We've written a shell script named setup.sh that will create required HDFS directories as well as move necessary files to help get set up quickly for testing. For further information, comments have been written in the script itself.
+In the main Oozie folder, there is a shell script named setup.sh that will create required HDFS directories as well as move necessary files to help get set up quickly for testing. For further information, comments have been written in the script itself.
 > **Script Usage Procedure**
 > 1. Ensure the oozie folder is inside the environment in which you wish to use it.
 > 2. Navigate into the Oozie folder
@@ -18,6 +18,8 @@ We've written a shell script named setup.sh that will create required HDFS direc
 > 4. Once the script is done, follow the manual steps that must be done at the end of it.
 >
 >**WARNING:** If editing setup.sh outside of the testing environment, make sure to run 'dos2unix' before trying to run the script again.
+>
+>**WARNING:** Be careful when moving or removing files from the Oozie folder, as the setup script expects them to be in their current location in order to successfully run.
 
 ## Implementation
 For clarification on any Oozie concepts, please refer to [The Apache oozie User Guide](https://oozie.apache.org/docs/4.3.1/WorkflowFunctionalSpec.html).
