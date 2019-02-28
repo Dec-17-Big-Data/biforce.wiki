@@ -31,10 +31,26 @@ Furthermore, secure connection arguments, such as username, passwords, and conne
 ### Setup
 This section of the library is meant to be run only once to create Sqoop import jobs on the Sqoop metastore. This section should be run after running the setup script previously mentioned.
 > **WARNING:** Running the setup workflows will delete and re-create any existing Sqoop jobs on the metastore. This will wipe any preexisting metadata, such as values needed for incremental append.
-#### OLAP
 
+biforce-setup.xml is the main workflow that calls the hive and warehouse subworkflows to complete the setup process.
+
+Relevant files:
+biforce-setup.xml
+biforce-setup.properties
+
+#### OLAP
+This section pertains to the workflows that deal with Hive and data for Spark Analysis.
+
+Relevant files:
+delete-hive-imports.xml
+create-hive-imports.xml
 
 #### Warehouse
+Contains workflows that are used for obtaining data that will be going directly to storage.
+
+Relevant files:
+delete-warehouse-imports.xml
+create-warehouse-imports.xml
 
 ### Execution
 ### Missing Implementation
