@@ -24,12 +24,15 @@
 
   On an EMR, in the same directory as the jar, run the code with
   `spark-submit --master yarn --class com.revature.Driver Biforce_Analysis.jar p3in/spark_input.csv sparkOutput controlOutput`
-  where spark_input.csv is in the HDFS under ~/p3in
-  Output is written to an s3 bucket automatically (consider changing this and just specifying the s3 in the input)
+  where spark_input.csv is in the HDFS under ~/p3in.
+ Output is written to an s3 bucket automatically (consider changing this and just specifying the s3 in the input)
   
   Locally on Cloudera or HortonWorks, create a directory p3out, and `touch` files sparkOutput.txt and controlOutput.txt
-  Set s3Location to an empty string.
+  Set s3Location to an empty string & recompile the Jar.
   Run `spark-submit --class com.revature.Driver Biforce_Analysis.jar p3in/spark_input.csv p3out/sparkOutput.txt p3out/controlOutput.txt`
+
+## Outputs
+Note that there are TWO file written to the output. The first contains the predicted release chances of every associate and will be located under the 'SparkOutput' folder on 's3://revature-analytics-dev'. The second contains the output equations as well as accuracy statistics when tests are limited to a certain week, and is located under the 'controlOutput' folder in the s3.
 
 ## Overview
 * The only useful data for model building is test data from associates that are employed or dropped. Test data from those in training are filtered out.
