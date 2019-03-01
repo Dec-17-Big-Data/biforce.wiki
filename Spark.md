@@ -32,7 +32,7 @@
   Run `spark-submit --class com.revature.Driver Biforce_Analysis.jar p3in/spark_input.csv p3out/sparkOutput.txt p3out/controlOutput.txt`
 
 ## Outputs
-Note that there are TWO file written to the output. The first contains the predicted release chances of every associate and will be located under the 'SparkOutput' folder on 's3://revature-analytics-dev'. The second contains the output equations as well as accuracy statistics when tests are limited to a certain week, and is located under the 'controlOutput' folder in the s3.
+Note that there are TWO file written to the output. The first contains the predicted release chances of every associate and will be located under the 'sparkOutput' folder on 's3://revature-analytics-dev'. The second contains the output equations as well as accuracy statistics when tests are limited to a certain week, and is located under the 'controlOutput' folder in the s3.
 
 ## Overview
 * The only useful data for model building is test data from associates that are employed or dropped. Test data from those in training are filtered out.
